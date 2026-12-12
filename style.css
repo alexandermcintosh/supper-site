@@ -111,6 +111,7 @@ a:focus-visible, .button:focus-visible { outline: 2px solid var(--deep-sage); ou
 .band-copy { padding: 24px 0 56px; }
 .eyebrow { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--on-band-muted); margin: 0; text-wrap: balance; }
 .band-copy h1 { color: var(--porcelain); font-size: clamp(2.4rem, 6.4vw, 3.6rem); margin: 0.25em 0 0.35em; }
+.band-copy p.subhead { color: var(--butter); font-size: clamp(1.25rem, 3vw, 1.5rem); font-weight: 600; margin: -0.2em 0 0.6em; letter-spacing: -0.01em; }
 .band-copy p.lede { color: var(--on-band-muted); font-size: 1.15rem; max-width: 32ch; }
 .band-copy .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
 .stats { display: flex; gap: 10px; margin-top: 28px; flex-wrap: wrap; }
@@ -128,6 +129,15 @@ a:focus-visible, .button:focus-visible { outline: 2px solid var(--deep-sage); ou
 }
 .phone img { width: 100%; display: block; }
 
+/* Home: the recipe graveyard */
+.graveyard { max-width: 860px; margin: 0 auto; padding: 64px max(20px, env(safe-area-inset-right, 0px)) 0 var(--gutter); text-align: center; }
+.graveyard h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 0.3em auto 0.8em; letter-spacing: -0.02em; max-width: 26ch; text-wrap: balance; }
+.graves { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
+.graves .chip { font-size: 0.95rem; padding: 8px 14px; }
+.graves .chip:not(.yellow) { background: var(--well); color: var(--ink-muted); }
+.graves .chip.yellow { font-weight: 600; color: var(--ink); }
+.graves .arrow { font-size: 1.4rem; color: var(--brand-text); padding: 0 4px; }
+
 /* Home: features */
 .features { max-width: 1040px; margin: 0 auto; padding: 64px max(20px, env(safe-area-inset-right, 0px)) 24px var(--gutter); display: grid; gap: 64px; }
 .feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
@@ -140,6 +150,8 @@ a:focus-visible, .button:focus-visible { outline: 2px solid var(--deep-sage); ou
 .feature-media img { width: 100%; max-width: 280px; display: block; border-radius: 28px 28px 0 0; box-shadow: var(--shadow); }
 .feature-media.centered { background: #fcfbfa; box-shadow: var(--shadow); }
 .feature-media.centered img { max-width: 240px; border-radius: 0; box-shadow: none; }
+.feature-media.drool { background: var(--tint-butter); padding: 48px; align-items: center; min-height: 320px; }
+.feature-media.drool span { font-size: clamp(7rem, 18vw, 10rem); line-height: 1; }
 .label { display: inline-block; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand-text); }
 ul.ticks { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 10px; }
 ul.ticks li { display: flex; gap: 12px; color: var(--ink); }
