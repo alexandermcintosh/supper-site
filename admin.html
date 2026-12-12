@@ -118,6 +118,14 @@
     </section>
 
     <section>
+      <h2>Weekly cohorts</h2>
+      <div class="card">
+        <p class="small muted" style="margin:0 0 10px">Kitchens by the week they were made. <b>Logged day 1</b> and <b>activated</b> (a supper logged within 7 days) are the marketing test's yardsticks; <b>week 2</b> and <b>week 4</b> count kitchens that did anything in days 7–13 and 21–27, out of those old enough.</p>
+        <div class="scroll"><table id="cohorts"></table></div>
+      </div>
+    </section>
+
+    <section>
       <h2>Kitchens</h2>
       <div class="card">
         <input type="search" id="search" placeholder="Search kitchens, names or emails" style="margin-bottom:12px">
@@ -192,7 +200,7 @@ async function boot() {
 
 async function load() {
   $("status").textContent = "Loading…";
-  const [o, u] = await Promise.all([sb.rpc("admin_overview"), sb.rpc("admin_usage", { days: 365 })]);
+  const [o, u, c] = await Promise.all([sb.rpc("admin_overview"), sb.rpc("admin_usage", { days: 365 }), sb.rpc("admin_cohorts", { weeks: 16 })]);
   if (o.error) {
     $("dash").hidden = true;
     $("status").innerHTML = /admin/i.test(o.error.message)
@@ -200,10 +208,25 @@ async function load() {
       : `<span class="error">${esc(o.error.message)}</span>`;
     return;
   }
-  overview = o.data; usage = u.data || [];
+  overview = o.data; usage = u.data || []; cohorts = (c.data && c.data.cohorts) || [];
   $("status").textContent = `Updated ${new Date(overview.generated_at).toLocaleTimeString()}`;
   $("dash").hidden = false;
-  renderTiles(); renderChips(); renderChart(); renderKitchens(); renderFeed(); renderLinks();
+  renderTiles(); renderChips(); renderChart(); renderCohorts(); renderKitchens(); renderFeed(); renderLinks();
+}
+
+// ---- cohorts ----------------------------------------------------------
+let cohorts = [];
+function renderCohorts() {
+  const pct = (n, d) => d ? `${n}<span class="muted small"> · ${Math.round(100 * n / d)}%</span>` : `<span class="muted">–</span>`;
+  const week = (iso) => new Date(iso + "T00:00:00").toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  const head = `<tr><th>Week of</th><th>Kitchens</th><th class="hide-sm">From ads</th><th class="hide-sm">Referred</th>
+    <th>Saved day 1</th><th>Logged day 1</th><th>Activated</th><th>Week 2</th><th>Week 4</th></tr>`;
+  const rows = cohorts.map((c) => `<tr><td>${week(c.cohort)}</td><td><b>${c.kitchens}</b></td>
+    <td class="hide-sm">${c.from_ads}</td><td class="hide-sm">${c.referred}</td>
+    <td>${pct(c.saved_day1, c.kitchens)}</td><td>${pct(c.logged_day1, c.kitchens)}</td><td>${pct(c.activated, c.kitchens)}</td>
+    <td>${c.week2_due ? pct(c.week2, c.week2_due) : '<span class="muted small">too new</span>'}</td>
+    <td>${c.week4_due ? pct(c.week4, c.week4_due) : '<span class="muted small">too new</span>'}</td></tr>`).join("");
+  $("cohorts").innerHTML = head + (rows || `<tr><td colspan="9" class="muted">No new kitchens yet.</td></tr>`);
 }
 
 // ---- tiles ------------------------------------------------------------
