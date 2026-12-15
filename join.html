@@ -87,6 +87,14 @@ async function load() {
     });
     if (res.ok) who = await res.json();
   } catch {}
+  if (!who && kind === "h") {
+    // Kitchen invites aren't looked up from the web: Supper checks the code
+    // once you're signed in.
+    set("title", "You're invited to a kitchen on Supper");
+    set("sub", `You'll share one cookbook: every recipe, plan and buy list. Invite code: ${code.toUpperCase()}`);
+    document.title = "Join a kitchen · Supper";
+    return;
+  }
   if (!who) {
     set("title", "That invite doesn't work any more");
     set("sub", "Ask them to send a fresh link.");
