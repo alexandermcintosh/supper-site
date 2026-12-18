@@ -22,6 +22,34 @@ export const safeURL = (u) => {
 
 export const recipeURL = (r) => `${SITE}/r/${r.slug}/`;
 
+/** Captured from someone else's page: shown with credit, kept out of search. */
+export const indexable = (r) => !r.method_at_source;
+
+/** "Loved 3 times · made 9 times", the proof on a card. */
+export function proof(r) {
+  const bits = [];
+  if (r.saves > 0) bits.push(`saved by ${r.saves} kitchen${r.saves === 1 ? "" : "s"}`);
+  if (r.loved_count > 1) bits.push(`loved ${r.loved_count} times`);
+  if (r.cooks > 1) bits.push(`made ${r.cooks} times`);
+  const s = bits.slice(0, 2).join(" · ");
+  return s ? s[0].toUpperCase() + s.slice(1) : "";
+}
+
+/** A browse card, linked from `base` (the path to the site root). */
+export function card(r, base = "") {
+  const source = safeURL(r.source_url);
+  const host = r.method_at_source && source ? new URL(source).hostname.replace(/^www\./, "") : null;
+  const meta = [r.household, host && `from ${host}`].filter(Boolean).join(" · ");
+  const p = proof(r);
+  return `
+  <li><a href="${base}r/${r.slug}/">
+    ${r.hero_url
+      ? `<img src="${esc(r.hero_url)}" alt="" loading="lazy">`
+      : `<div class="plate-art" aria-hidden="true"><span class="plate"><span class="plate-food">${esc(r.emoji || "🍽️")}</span></span></div>`}
+    <div class="card-text"><h2>${esc(r.title)}</h2>${p ? `<p class="proof">${esc(p)}</p>` : ""}<p>${esc(meta)}</p></div>
+  </a></li>`;
+}
+
 const ingredientParts = (i) => ({
   amount: [i.qty, i.unit].filter(Boolean).join(" "),
   item: i.item || "",
@@ -164,6 +192,7 @@ export function renderRecipe(r, { base = "" } = {}) {
     <div class="recipe-intro">
       <h1>${esc(r.title)}</h1>
       ${kitchen}
+      ${r.method_at_source && source ? `<p class="source-credit">Recipe by <a href="${esc(source)}" target="_blank" rel="noopener">${esc(host)}</a></p>` : ""}
       ${r.description ? `<p class="lede">${esc(r.description)}</p>` : ""}
       ${facts.length ? `<dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""}
       ${tags.length ? `<ul class="tags">${tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}

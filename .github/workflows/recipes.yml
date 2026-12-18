@@ -1,6 +1,7 @@
 name: Recipe pages
 
-# Rebuilds /r/<slug>/, /recipes/, sitemap.xml and robots.txt from the recipes
+# Rebuilds /r/<slug>/, /recipes/, the homepage's top recipes, sitemap.xml and
+# robots.txt from the recipes
 # kitchens have listed on the web, and commits any change. GitHub Pages then
 # publishes it. A newly listed (or unlisted) recipe shows up within the hour.
 on:
@@ -26,7 +27,7 @@ jobs:
       - run: node tools/build-recipes.mjs
       - name: Commit changes
         run: |
-          git add -A r recipes sitemap.xml robots.txt
+          git add -A r recipes sitemap.xml robots.txt index.html
           if git diff --cached --quiet; then
             echo "No changes."
           else
