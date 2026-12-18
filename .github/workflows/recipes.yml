@@ -1,0 +1,37 @@
+name: Recipe pages
+
+# Rebuilds /r/<slug>/, /recipes/, sitemap.xml and robots.txt from the recipes
+# kitchens have listed on the web, and commits any change. GitHub Pages then
+# publishes it. A newly listed (or unlisted) recipe shows up within the hour.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recipe-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tools/build-recipes.mjs
+      - name: Commit changes
+        run: |
+          git add -A r recipes sitemap.xml robots.txt
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git config user.name "supper-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Recipe pages: rebuild from listed recipes"
+            git push
+          fi
