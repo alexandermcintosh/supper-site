@@ -27,7 +27,7 @@ jobs:
       - run: node tools/build-recipes.mjs
       - name: Commit changes
         run: |
-          git add -A r recipes sitemap.xml robots.txt index.html
+          git add -A -- recipes sitemap.xml robots.txt index.html $( [ -d r ] && echo r )
           if git diff --cached --quiet; then
             echo "No changes."
           else
